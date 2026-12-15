@@ -13,8 +13,16 @@ export function AuthGate() {
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Unable to sign in right now.';
-      setError(msg);
+      const code = (err as { code?: string })?.code;
+      if (code === 'auth/unauthorized-domain') {
+        const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+        setError(
+          `Domain "${host}" is not authorized for sign-in yet. Add it in Firebase Console → Authentication → Settings → Authorized domains.`
+        );
+      } else {
+        const msg = err instanceof Error ? err.message : 'Unable to sign in right now.';
+        setError(msg);
+      }
     } finally {
       setLoading(false);
     }
